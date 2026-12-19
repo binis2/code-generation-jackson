@@ -64,6 +64,11 @@ public class CodeProxyTypeFactory extends TypeFactory {
 
     @Override
     protected JavaType _fromClass(ClassStack context, Class<?> rawType, TypeBindings bindings) {
+        if (rawType.isPrimitive() || rawType.isArray()) {
+            //CodeFactory.lookup boxes primitives (byte -> Byte), which turns byte[] into Byte[].
+            //Array component types are resolved through this method again, so arrays of code types are still mapped.
+            return super._fromClass(context, rawType, bindings);
+        }
         var type = collections.contains(rawType) ? null : CodeFactory.lookup(rawType);
         if (nonNull(type)) {
             return super._fromClass(context, type, bindings);
